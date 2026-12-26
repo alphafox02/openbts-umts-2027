@@ -94,7 +94,7 @@ struct DCHLoopInfo {
         float tpcBits[30];
         bool active;
 	float bestTOA;
-	complex bestChannel;
+	::complex bestChannel;
 	float bestSNR;
         float lastTOA;
         float powerMultiplier;
@@ -279,7 +279,7 @@ private:
                                  signalVector *matchedFilter,
                                  unsigned maxTOA,
                                  unsigned startTOA,
-                                 complex *channel,
+                                 ::complex *channel,
                                  float *TOA);
 
 	/* Accumulate a vector into an existing vector */
@@ -329,7 +329,7 @@ private:
 			   signalVector &rawBurst,
                            float &guessTOA,
                            float &bestTOA,
-                           complex &bestChannel,
+                           ::complex &bestChannel,
                            float &bestSNR,
                            float *TFCI,
 			   float *TPC);

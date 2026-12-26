@@ -29,7 +29,7 @@ enum Symmetry {
 DEFINE_MEMORY_LEAK_DETECTOR_CLASS(signalVector,MemChecksignalVector)
 
 /** the core data structure of the Transceiver */
-class signalVector: public Vector<complex>, public MemChecksignalVector
+class signalVector: public Vector<::complex>, public MemChecksignalVector
 {
 
  private:
@@ -41,29 +41,29 @@ class signalVector: public Vector<complex>, public MemChecksignalVector
   
   /** Constructors */
   signalVector(int dSize=0, Symmetry wSymmetry = NONE):
-    Vector<complex>(dSize),
+    Vector<::complex>(dSize),
     realOnly(false)
     { 
       symmetry = wSymmetry; 
     };
     
-  signalVector(complex* wData, size_t start, 
+  signalVector(::complex* wData, size_t start,
 	       size_t span, Symmetry wSymmetry = NONE, bool wRealOnly = false):
-    Vector<complex>(NULL,wData+start,wData+start+span),
+    Vector<::complex>(NULL,wData+start,wData+start+span),
     realOnly(wRealOnly)
     { 
       symmetry = wSymmetry; 
     };
       
   signalVector(const signalVector &vec1, const signalVector &vec2):
-    Vector<complex>(vec1,vec2),
+    Vector<::complex>(vec1,vec2),
     realOnly(false)
     { 
       symmetry = vec1.symmetry; 
     };
 	
   signalVector(const signalVector &wVector):
-    Vector<complex>(wVector.size()),
+    Vector<::complex>(wVector.size()),
     realOnly(false)
     {
       wVector.copyTo(*this); 
