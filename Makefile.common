@@ -26,8 +26,8 @@
 
 
 
-AM_CXXFLAGS := -g -O3 -Wall -pthread -ldl -DTIMESTAMP_ISO=`date +'"%Y-%m-%dT%H:%M:%S"'`
-AM_CPPFLAGS = $(STD_DEFINES_AND_INCLUDES)
+AM_CXXFLAGS := -g -O3 -Wall -pthread -ldl -U_FORTIFY_SOURCE -D_FORTIFY_SOURCE=0 -DTIMESTAMP_ISO=`date +'"%Y-%m-%dT%H:%M:%S"'`
+AM_CPPFLAGS = $(STD_DEFINES_AND_INCLUDES) -U_FORTIFY_SOURCE -D_FORTIFY_SOURCE=0
 
 COMMON_INCLUDEDIR = $(top_srcdir)/CommonLibs
 CONTROL_INCLUDEDIR = $(top_srcdir)/Control
