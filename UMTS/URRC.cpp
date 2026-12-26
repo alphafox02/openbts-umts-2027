@@ -1286,6 +1286,7 @@ static SGSN::RabStatus rrcAllocateRabForPdp(uint32_t urnti,int rbid,ByteVector &
 		ops = gConfig.getNum("UMTS.Best.Effort.BytesPerSec");
 	}
 
+	const bool useTurbo = gConfig.getNum("UMTS.UseTurboCodes") != 0;
 	DCHFEC *dch = uep->mUeDch;
 	if (dch) {
 		// This is ok in the case where we are allocating a second PDP.
@@ -1297,11 +1298,18 @@ static SGSN::RabStatus rrcAllocateRabForPdp(uint32_t urnti,int rbid,ByteVector &
 		}
 	} else {
 		// Try to allocate a physical channel.
-		dch = gChannelTree.chChooseByBW(ops);
-		while (dch == 0 && ops > 1000) {
-			ops = ops/2;
-	                dch = gChannelTree.chChooseByBW(ops);
+		// SF 256 has only 120 downlink bits per 10 ms. Turbo decoding
+		// leaves 36 bits including CRC, below the interleaver minimum
+		// of 40. Do not select that tier, even during rate fallback.
+		const unsigned minOps = useTurbo ? 3750 : 1000;
+		unsigned allocation = ops < minOps ? minOps : ops;
+		dch = gChannelTree.chChooseByBW(allocation);
+		while (!dch && allocation > minOps) {
+			allocation /= 2;
+			if (allocation < minOps) allocation = minOps;
+			dch = gChannelTree.chChooseByBW(allocation);
 		}
+		if (ops > allocation) ops = allocation;
 		if (dch == 0) {
 			return SGSN::RabStatus(SGSN::SmCause::Insufficient_resources);	// All channels busy.
 		}
@@ -1311,7 +1319,6 @@ static SGSN::RabStatus rrcAllocateRabForPdp(uint32_t urnti,int rbid,ByteVector &
 	// Generate a config.
 	// TODO: Support unacknowledged mode configs.
 	RrcMasterChConfig *newConfig = &uep->mUeDchConfig;
-	bool useTurbo = gConfig.getNum("UMTS.UseTurboCodes") != 0; 
 	newConfig->rrcConfigDchPS(dch, rbid, useTurbo);
 
 	// Configure dch.  Use turbo coding.
