@@ -998,22 +998,20 @@ void RadioModem::receiveBurst(void)
 
         if (msgLen<=0) SOCKET_ERROR;
 
-        // decode
-        unsigned char *rp = (unsigned char*)buffer;
-        // timeslot number
-        unsigned int TN = *rp++;
-        // frame number
-        int16_t FN = *rp++;
-        FN = (FN<<8) + (*rp++);
-        // soft symbols
-	unsigned int burstLen = gSlotLen+1024+mDelaySpread;
+        // Both UHD and RAD1 send TN, FN high, FN low, RSSI, interleaved
+        // I/-Q pairs and one trailing byte. RSSI is not an I sample.
+        unsigned int burstLen = gSlotLen + 1024 + mDelaySpread;
+        if (msgLen < 5 || burstLen != (unsigned)(msgLen - 5) / 2 ||
+            ((msgLen - 5) & 1)) return;
+        const unsigned char *rp = (const unsigned char*)buffer;
+        unsigned int TN = rp[0];
+        unsigned int FN = (rp[1] << 8) | rp[2];
+        rp += 4;
 	signalVector *dataBurst = new signalVector(burstLen);
 	RN_MEMLOG(signalVector,dataBurst);
   	complex *burstPtr = dataBurst->begin();
-        for (unsigned int i=0; i<burstLen; i++) {
-	  *burstPtr++ = complex((float) ((radioData_t) (signed char) (*rp)), 
-				(float) ((radioData_t) (signed char) (*(rp+1)))); //complex(dataI[i],dataQ[i]);
-	  rp++; rp++;
+        for (unsigned int i=0; i<burstLen; ++i, rp+=2) {
+          *burstPtr++ = complex((float)(int8_t)rp[0], -(float)(int8_t)rp[1]);
         }
 	receiveSlot(dataBurst, UMTS::Time(FN,TN));
 	delete dataBurst;
