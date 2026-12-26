@@ -33,6 +33,9 @@ ConfigurationTable gConfig("/etc/OpenBTS/OpenBTS-UMTS.db","OpenBTS-UMTS", getCon
 
 #include <assert.h>
 #include <unistd.h>
+#include <sys/stat.h>
+#include <errno.h>
+#include <string>
 #include <string.h>
 #include <signal.h>
 
@@ -267,13 +270,38 @@ int main(int argc, char *argv[])
 	LOG(INFO) << "Starting the NodeB ...";
 	gNodeB.start(C0radio);
 
-	struct sockaddr_un cmdSockName;
+	struct sockaddr_un cmdSockName = {};
 	cmdSockName.sun_family = AF_UNIX;
-	const char* sockpath = gConfig.getStr("CLI.SocketPath").c_str();
-	char rmcmd[strlen(sockpath)+5];
-	sprintf(rmcmd,"rm -f %s",sockpath);
-	if (system(rmcmd)) {}	// The 'if' shuts up gcc warnings.
-	strcpy(cmdSockName.sun_path,sockpath);
+	const std::string sockpath = gConfig.getStr("CLI.SocketPath");
+	if (sockpath.empty() || sockpath.size() >= sizeof(cmdSockName.sun_path) ||
+	    sockpath.find('\0') != std::string::npos) {
+		LOG(ALERT) << "invalid CLI socket path";
+		exit(1);
+	}
+	memcpy(cmdSockName.sun_path, sockpath.c_str(), sockpath.size() + 1);
+	// Only replace a stale datagram socket. Leave files and symlinks alone.
+	struct stat oldSocket;
+	if (lstat(cmdSockName.sun_path, &oldSocket) == 0) {
+		if (!S_ISSOCK(oldSocket.st_mode)) {
+			LOG(ALERT) << "CLI path is not a socket at " << sockpath;
+			exit(1);
+		}
+		int probe = socket(AF_UNIX, SOCK_DGRAM, 0);
+		if (probe < 0) {
+			perror("creating CLI socket probe");
+			exit(1);
+		}
+		int result = connect(probe, (struct sockaddr*)&cmdSockName, sizeof(cmdSockName));
+		int savedError = errno;
+		close(probe);
+		if (result == 0 || savedError != ECONNREFUSED || unlink(cmdSockName.sun_path) != 0) {
+			LOG(ALERT) << "cannot replace CLI socket at " << sockpath;
+			exit(1);
+		}
+	} else if (errno != ENOENT) {
+		perror("checking CLI socket path");
+		exit(1);
+	}
 	LOG(INFO) "binding CLI datagram socket at " << sockpath;
 	if (bind(sock, (struct sockaddr *) &cmdSockName, sizeof(struct sockaddr_un))) {
 		perror("binding name to cmd datagram socket");
