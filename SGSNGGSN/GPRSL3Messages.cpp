@@ -1429,14 +1429,15 @@ void GMMRoutingAreaIdIE::text(std::ostream&os) const
 
 void GMMRoutingAreaIdIE::raLoad()
 {
-	const char* wMCC, *wMNC;
+	// getStr returns a temporary. Keep both values alive through BCD conversion.
+	std::string wMCC, wMNC;
 	if (Sgsn::isUmts()) {
-		wMCC = gConfig.getStr("UMTS.Identity.MCC").c_str();
-		wMNC = gConfig.getStr("UMTS.Identity.MNC").c_str();
+		wMCC = gConfig.getStr("UMTS.Identity.MCC");
+		wMNC = gConfig.getStr("UMTS.Identity.MNC");
 		mLAC = gConfig.getNum("UMTS.Identity.LAC");
 	} else {
-		wMCC = gConfig.getStr("GSM.Identity.MCC").c_str();
-		wMNC = gConfig.getStr("GSM.Identity.MNC").c_str();
+		wMCC = gConfig.getStr("GSM.Identity.MCC");
+		wMNC = gConfig.getStr("GSM.Identity.MNC");
 		mLAC = gConfig.getNum("GSM.Identity.LAC");
 	}
 	mRAC = gConfig.getNum("GPRS.RAC");
@@ -1447,7 +1448,7 @@ void GMMRoutingAreaIdIE::raLoad()
 	mMNC[0] = wMNC[0]-'0'; 
 	mMNC[1] = wMNC[1]-'0';
 	// 24.008 10.5.5.15 says if only two digits, MNC[2] is 0xf.
-	mMNC[2] = wMNC[2] ? (wMNC[2]-'0') : 0xf;
+	mMNC[2] = wMNC.size() == 3 ? (wMNC[2]-'0') : 0xf;
 }
 
 };	// namespace
