@@ -763,6 +763,11 @@ void UEInfo::ueSetState(UEState newState)
 	case stIdleMode:
 		ueDisconnectRlc(stCELL_FACH);
 		ueDisconnectRlc(stCELL_DCH);
+		// A PDP context can outlive its radio connection. None of its
+		// former data bearers belongs to the next RRC connection.
+		for (RbId rbid = 5; rbid < gsMaxRB; ++rbid) {
+			mConfiguredRabs[rbid].mStatus = SGSN::RabStatus::RabIdle;
+		}
 		this->integrity.integrityStop();
 		break;
 	default: break;
@@ -892,6 +897,7 @@ void UEInfo::ueWriteHighSide(RbId rbid, ByteVector &sdu, string descr)
 void UEInfo::msDeactivateRabs(unsigned rabMask)
 {
 	unsigned numActive = 0;
+	unsigned releasing = 0;
 	// FIXME: The messages DeactivatePDPContextAccept and RadioBearerRelease are being put into
 	// the RLC queues simultaneously, which results in them being reversed.  Try sleeping a little.
 	//sleep(2);
@@ -900,6 +906,7 @@ void UEInfo::msDeactivateRabs(unsigned rabMask)
 		case SGSN::RabStatus::RabPending:	// Hmmm...
 		case SGSN::RabStatus::RabAllocated:
 			if (rabMask & (1<<rbid)) {
+				releasing |= 1U << rbid;
 				mConfiguredRabs[rbid].mStatus = SGSN::RabStatus::RabDeactPending;
 			} else {
 				numActive++;	// This RAB is still in use.
@@ -908,7 +915,9 @@ void UEInfo::msDeactivateRabs(unsigned rabMask)
 		default: break;
 		}
 	}
-	sendRadioBearerRelease(this,rabMask,numActive==0);
+	// An attach can discard a PDP from an earlier RRC connection.
+	// Only signal release for bearers that are still present.
+	if (releasing) sendRadioBearerRelease(this,releasing,numActive==0);
 }
 
 //unsigned UEInfo::getActiveRabMask()
