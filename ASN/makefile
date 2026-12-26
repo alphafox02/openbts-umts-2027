@@ -4799,8 +4799,8 @@ LIBOBJS=${ASN_MODULE_SOURCES:%.c=$O/%.lo} ${ASN_CONVERTER_SOURCES:%.c=$O/%.lo}
 
 # (pat) "all" is the make target invoked by the automake system.
 # (pat) The + allows parallel execution if you specified a -j option on the command line or in environment var MAKEFLAGS.
-all: $O/$(KEYFILE) bugfixes
-	+make $(LIBTARGET)	# Recur to re-load the newly created .c files
+all: bugfixes
+	+$(MAKE) $(LIBTARGET)	# Recur to re-load the newly created .c files
 
 # (mike) added to make debian packaging happy, might not be the best approach
 install: all
@@ -4809,7 +4809,8 @@ install: all
 # (mike) To get 0.9.24 working, the BOOLEAN override here must be disabled,
 # the second override of asn_SET_OF still breaks 0.9.24
 .PHONY: bugfixes
-bugfixes:
+# Install overrides only after asn1c has finished writing the entire directory.
+bugfixes: $O/$(KEYFILE)
 	-rm -f $O/BOOLEAN.c
 	cd $O && ln -s ../range_BOOLEAN.c BOOLEAN.c
 	-rm -f $O/asn_SET_OF.h
