@@ -36,7 +36,7 @@ an `asn1c` build must be on `PATH`. Then:
     make -j"$(nproc)"
 
 The binary is `apps/OpenBTS-UMTS`; the generated ASN.1 C files are not tracked.
-Verified to build from a clean checkout on Ubuntu 24.04.
+Verified to build with `make -j` from a clean clone on Ubuntu 24.04 and 26.04.
 
 ## Lineage and license
 
