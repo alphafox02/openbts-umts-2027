@@ -914,25 +914,10 @@ bool RadioModem::decodeDPDCHFrame(DPDCH &frame,
 				  int uplinkSpreadingCodeIndex)
 {
 
-        delayVector(frame.rawBurst,-frame.bestTOA); //round(-TOA));
-
-        // FIXME: we should use segment or alias to avoid copy operations
-        signalVector truncBurst(frame.rawBurst.begin(),0,gFrameLen);
-        scaleVector(truncBurst,complex(1.0,0.0)/frame.bestChannel);
-
-        if (!mUplinkScramblingCodes[uplinkScramblingCodeIndex])
-          mUplinkScramblingCodes[uplinkScramblingCodeIndex] = new UplinkScramblingCode(uplinkScramblingCodeIndex);
-
-        signalVector descrambleResult(truncBurst.size());
-
-        //LOG(INFO) << "des start: " << wTime;
-        descramble(truncBurst,
-                   (int8_t *) mUplinkScramblingCodes[uplinkScramblingCodeIndex]->ICode(),
-                   (int8_t *) mUplinkScramblingCodes[uplinkScramblingCodeIndex]->QCode(),
-                   &descrambleResult);
-
-
-	signalVector *despreadDCHData = despread(descrambleResult,
+        // decodeDCH already aligned, equalized and descrambled each slot
+        // using its own pilot estimate. Reuse those chips for the I branch
+        // so phase drift across a frame cannot rotate the data away.
+        signalVector *despreadDCHData = despread(frame.descrambledBurst,
                                                 gOVSFTree.code(uplinkSpreadingFactorLog2,
                                                                uplinkSpreadingCodeIndex),
                                                 (1 << uplinkSpreadingFactorLog2),
