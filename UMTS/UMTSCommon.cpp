@@ -19,33 +19,38 @@
 using namespace UMTS;
 using namespace std;
 
-unsigned UMTS::channelFreqKHz(UMTSBand band, unsigned ARFCN)
+// TS 25.101 tables 5.1, 5.1A and 5.2. Keep the existing bands on
+// their general raster. Band VII also has fourteen additional channels.
+bool UMTS::validDownlinkUARFCN(UMTSBand band, unsigned n)
 {
 	switch (band) {
-		case UMTS850:
-			assert((ARFCN<=4458) && (ARFCN>=4357));
-			return ARFCN*1000/5;
-		case UMTS900:
-                        assert((ARFCN<=3088) && (ARFCN>=2937));
-                        return (ARFCN+340*5)*1000/5;
-		case UMTS1700:
-			assert((ARFCN<=1738) && (ARFCN>=1537));
-                        return (ARFCN+1805*5)*1000/5;
-		case UMTS1800:
-                        assert((ARFCN<=1513) && (ARFCN>=1162));
-                        return (ARFCN+1575*5)*1000/5;
-                case UMTS1900:
-                        assert((ARFCN<=9938) && (ARFCN>=9662));
-                        return (ARFCN)*1000/5;
-                case UMTS2100:
-                        assert((ARFCN<=10838) && (ARFCN>=10562));
-                        return (ARFCN)*1000/5;
-		default:
-			assert(0);
+		case UMTS850:  return n >= 4357 && n <= 4458;
+		case UMTS900:  return n >= 2937 && n <= 3088;
+		case UMTS1700: return n >= 1537 && n <= 1738;
+		case UMTS1800: return n >= 1162 && n <= 1513;
+		case UMTS1900: return n >= 9662 && n <= 9938;
+		case UMTS2100: return n >= 10562 && n <= 10838;
+		case UMTS2600:
+			return (n >= 2237 && n <= 2563) ||
+			       (n >= 2587 && n <= 2912 && (n-2587) % 25 == 0);
 	}
-	//return ARFCN * 200;
+	return false;
 }
 
+unsigned UMTS::channelFreqKHz(UMTSBand band, unsigned n)
+{
+	if (!validDownlinkUARFCN(band, n)) return 0;
+	switch (band) {
+		case UMTS850:
+		case UMTS1900:
+		case UMTS2100: return n * 200;
+		case UMTS900:  return 340000 + n * 200;
+		case UMTS1700: return 1805000 + n * 200;
+		case UMTS1800: return 1575000 + n * 200;
+		case UMTS2600: return (n <= 2563 ? 2175000 : 2105100) + n * 200;
+	}
+	return 0;
+}
 
 unsigned UMTS::uplinkOffsetKHz(UMTSBand band)
 {
@@ -56,6 +61,7 @@ unsigned UMTS::uplinkOffsetKHz(UMTSBand band)
 		case UMTS1800: return 95000;
 		case UMTS1900: return 80000;
 		case UMTS2100: return 190000;
+		case UMTS2600: return 120000;
 		default: assert(0);
 	}
 }

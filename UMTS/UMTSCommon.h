@@ -91,16 +91,18 @@ enum ChannelTypeL3 {
 
 enum UMTSBand {
 	UMTS850=850,  // Band V
-	UMTS900=900,  // Band VII
+	UMTS900=900,  // Band VIII
 	UMTS1700=1700, // Band IV
 	UMTS1800=1800, // Band III
 	UMTS1900=1900, // Band II
-	UMTS2100=2100  // Band I
+	UMTS2100=2100, // Band I
+	UMTS2600=2600  // Band VII
 };
 
 
 /**@name Actual radio carrier frequencies, in kHz, 3GPP 25.104 5. */
 //@{
+bool validDownlinkUARFCN(UMTSBand band, unsigned uarfcn);
 unsigned channelFreqKHz(UMTSBand wBand, unsigned wARFCN);
 unsigned uplinkOffsetKHz(UMTSBand);
 //@}

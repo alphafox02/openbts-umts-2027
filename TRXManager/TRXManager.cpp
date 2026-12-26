@@ -404,7 +404,10 @@ bool ::ARFCNManager::tune(unsigned wUARFCN)
 {
         // convert ARFCN number to a frequency
         unsigned txFreq = channelFreqKHz(gNodeB.band(),wUARFCN);
+        if (!txFreq) return false;
         unsigned rxFreq = txFreq-uplinkOffsetKHz(gNodeB.band());
+        LOG(INFO) << "UARFCN " << wUARFCN << " downlink " << txFreq
+                  << " kHz uplink " << rxFreq << " kHz";
 
         // tune tx
         int status = sendCommand("TXTUNE",txFreq);
@@ -429,6 +432,7 @@ bool ::ARFCNManager::tuneLoopback(int wARFCN)
 {
         // convert ARFCN number to a frequency
         unsigned txFreq = channelFreqKHz(gNodeB.band(),wARFCN);
+        if (!txFreq) return false;
         // tune rx
         int status = sendCommand("RXTUNE",txFreq);
         if (status!=0) {

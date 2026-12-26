@@ -137,6 +137,14 @@ int main(int argc, char *argv[])
 		}
 	}
 
+	// Validate before starting the transceiver, including direct database edits.
+	const unsigned C0 = gConfig.getNum("UMTS.Radio.C0");
+	if (!validDownlinkUARFCN(gNodeB.band(), C0)) {
+		cerr << "Invalid downlink UARFCN " << C0 << " for UMTS band "
+		     << gNodeB.band() << endl;
+		return 1;
+	}
+
 	//createStats();
 
 	//gConfig.setCrossCheckHook(&configurationCrossCheck);
@@ -197,11 +205,12 @@ int main(int argc, char *argv[])
 	// Tuning.
 	// Make sure its off for tuning.
 	C0radio->powerOff();
-	// Get the ARFCN list.
-	unsigned C0 = gConfig.getNum("UMTS.Radio.C0");
 	LOG(INFO) << "tuning TRX to UARFCN " << C0;
     ARFCNManager* radio = gTRX.ARFCN(0);
-	radio->tune(C0);
+	if (!radio->tune(C0)) {
+		LOG(ALERT) << "Failed to tune UARFCN " << C0;
+		return 1;
+	}
 
 	// Sleep long enough for the USRP to bootload.
 	LOG(INFO) << "Starting the TRX ...";

@@ -120,7 +120,7 @@ INSERT OR IGNORE INTO "CONFIG" VALUES('UMTS.PRACH.Signature','13',0,0,'Sequence 
 INSERT OR IGNORE INTO "CONFIG" VALUES('UMTS.PRACH.Subchannel','1',0,0,'PRACH subchannel.');
 INSERT OR IGNORE INTO "CONFIG" VALUES('UMTS.RLC.TransmissionBufferSize','1000000',0,0,'Buffer size in Bytes for RLC Transmission layer.');
 INSERT OR IGNORE INTO "CONFIG" VALUES('UMTS.Radio.ARFCNs','1',1,0,'The number of ARFCNs to use.  The ARFCN set will be C0, C0+2, C0+4, etc.  Static.');
-INSERT OR IGNORE INTO "CONFIG" VALUES('UMTS.Radio.Band','900',1,0,'The UMTS operating band.  Valid values are 850, 900, 1700, 1800, 1900 and 2100.  For most Range models, this value is dictated by the hardware and should not be changed.  Static.');
+INSERT OR IGNORE INTO "CONFIG" VALUES('UMTS.Radio.Band','900',1,0,'The UMTS operating band.  Valid values are 850, 900, 1700, 1800, 1900, 2100 and 2600.  For most Range models, this value is dictated by the hardware and should not be changed.  Static.');
 INSERT OR IGNORE INTO "CONFIG" VALUES('UMTS.Radio.C0','3050',1,0,'The UARFCN.  Range of valid values depend upon the selected operating band.  Static.');
 INSERT OR IGNORE INTO "CONFIG" VALUES('UMTS.Radio.MaxExpectedDelaySpread','50',0,0,'Expected worst-case delay spread in symbol periods, roughly 3.7 us or 1.1 km per unit.');
 INSERT OR IGNORE INTO "CONFIG" VALUES('UMTS.Radio.PowerManager.MaxAttenDB','10',0,0,'Maximum transmitter attenuation level, in dB wrt full scale on the D/A output.  This sets the minimum power output level in the output power control loop.');

@@ -22,66 +22,6 @@
 #include <Configuration.h>
 
 
-std::string getARFCNsString(unsigned band) {
-	std::stringstream ss;
-	int i;
-	float downlink;
-	float uplink;
-
-	if (band == 850) {
-		// 128:251 GSM850
-		downlink = 869.2;
-		uplink = 824.2;
-		for (i = 128; i <= 251; i++) {
-			ss << i << "|GSM850 #" << i << " : " << downlink << " MHz downlink / " << uplink << " MHz uplink,";
-			downlink += 0.2;
-			uplink += 0.2;
-		}
-
-	} else if (band == 900) {
-		// 1:124 PGSM900
-		downlink = 935.2;
-		uplink = 890.2;
-		for (i = 1; i <= 124; i++) {
-			ss << i << "|PGSM900 #" << i << " : " << downlink << " MHz downlink / " << uplink << " MHz uplink,";
-			downlink += 0.2;
-			uplink += 0.2;
-		}
-
-		// 975:1023 EGSM900
-		downlink = 1130;
-		uplink = 1085;
-		for (i = 975; i <= 1023; i++) {
-			ss << i << "|EGSM900 #" << i << " : " << downlink << " MHz downlink / " << uplink << " MHz uplink,";
-			downlink += 0.2;
-			uplink += 0.2;
-		}
-
-	} else if (band == 1800) {
-		// 512:885 DCS1800
-		downlink = 1805.2;
-		uplink = 1710.2;
-		for (i = 512; i <= 885; i++) {
-			ss << i << "|DCS1800 #" << i << " : " << downlink << " MHz downlink / " << uplink << " MHz uplink,";
-			downlink += 0.2;
-			uplink += 0.2;
-		}
-
-	} else if (band == 1900) {
-		// 512:810 PCS1900
-		downlink = 1930.2;
-		uplink = 1850.2;
-		for (i = 512; i <= 810; i++) {
-			ss << i << "|PCS1900 #" << i << " : " << downlink << " MHz downlink / " << uplink << " MHz uplink,";
-			downlink += 0.2;
-			uplink += 0.2;
-		}
-	}
-
-	std::string tmp = ss.str();
-	return tmp.substr(0, tmp.size()-1);
-}
-
 ConfigurationKeyMap getConfigurationKeys()
 {
 
@@ -1494,10 +1434,11 @@ ConfigurationKeyMap getConfigurationKeys()
 			"1700,"
 			"1800,"
 			"1900,"
-			"2100",
+			"2100,"
+			"2600",
 		true,
 		"The UMTS operating band.  "
-			"Valid values are 850, 900, 1700, 1800, 1900 and 2100.  "
+			"Valid values are 850, 900, 1700, 1800, 1900, 2100 and 2600.  "
 			"For most Range models, this value is dictated by the hardware and should not be changed."
 	);
 	map[tmp->getName()] = *tmp;
@@ -1506,10 +1447,11 @@ ConfigurationKeyMap getConfigurationKeys()
 	tmp = new ConfigurationKey("UMTS.Radio.C0","3050",
 		"",
 		ConfigurationKey::CUSTOMERSITE,
-		ConfigurationKey::CHOICE,
-		getARFCNsString(900),
+		ConfigurationKey::VALRANGE,
+		"0:16383",
 		true,
-		"The UARFCN.  Range of valid values depend upon the selected operating band.",
+		"Downlink UARFCN, checked against the selected band at startup. "
+		"Band VII uses 2237-2563 or 2587-2912 in steps of 25 for additional channels.",
 		ConfigurationKey::NEIGHBORSUNIQUE
 	);
 	map[tmp->getName()] = *tmp;
